@@ -18,10 +18,6 @@ body{color:var(--app-ink);background:var(--app-canvas)}
 }
 .topbar .profile .avatar{width:30px;height:30px;border:1px solid #dce7ff;background:#eaf1ff;color:#3d64ba}
 .topbar .profile b{font-size:13px;font-weight:650;white-space:nowrap}
-.doctor-top-tabs{border-bottom:1px solid #e5eafb}
-.doctor-top-tabs button{font-size:15px;font-weight:550;transition:color .18s ease,background-color .18s ease,box-shadow .18s ease}
-.doctor-top-tabs button[aria-selected="true"]{color:var(--app-blue);box-shadow:0 3px 11px #4164b516}
-.doctor-top-tabs button:active{background:#e7eeff}
 .video-feed,.feed-slide,.feed-media{background-color:#e7ecfa}
 .feed-video-title,.feed-list-trigger{
   border-color:#ffffffd9;background:#f2f5ffeb;
@@ -82,25 +78,6 @@ body{color:var(--app-ink);background:var(--app-canvas)}
 .answer-sheet-footer .ask-send:active:not(:disabled){transform:scale(.94)}
 .answer-sheet-footer .ask-send:disabled{background:#a7bce7;box-shadow:none}
 .voice-status{font-size:13px;color:#4d73b5}
-.pi-dashboard{gap:15px}
-.pi-card{border:1px solid #f0f2fa;border-radius:20px;box-shadow:var(--app-shadow);padding:18px}
-.pi-card h2{color:var(--app-indigo);font-size:18px;font-weight:650}
-.pi-card h3{color:#3b4662;font-weight:600}
-.pi-chart{background:linear-gradient(145deg,#f4f7ff,#f1f3ff);border:1px solid #ecf0ff;border-radius:15px;padding:13px}
-.pi-chart-row{color:#65718d;font-variant-numeric:tabular-nums}
-.pi-chart-row strong{color:#343075}
-.pi-chart-track{height:7px;background:#e2e9fb}
-.pi-chart-track i{background:linear-gradient(90deg,#6e9aff,#0666ff)}
-.pi-chart-switch{background:#eef1ff;border-radius:14px}
-.pi-chart-switch button{min-height:42px}
-.pi-chart-switch button[aria-pressed="true"]{color:var(--app-blue);box-shadow:0 2px 8px #405aa311}
-.pi-topics button{min-height:44px;border:1px solid #e7ebf8;border-radius:12px;background:#fff;color:#7080a2;font-size:13px}
-.pi-topics button[aria-pressed="true"]{border-color:#b7ceff;background:#ebf2ff;color:#125bc5;box-shadow:0 2px 8px #3b68c112}
-.pi-topics button:active{background:#e8f0ff}
-.pi-question summary{min-height:58px}
-.pi-question[open]{margin:0 -8px;padding:0 8px;border-radius:12px;background:#f7f9ff}
-.pi-question[open] summary>span{color:#304b92;font-weight:600}
-.pi-answer{color:#596983;font-size:14px;line-height:1.75}
 .profile-drawer{background:linear-gradient(180deg,#e8efff 0,#f6f8ff 52%)}
 .drawer-menu>button,.profile-links,.history-row{box-shadow:var(--app-shadow)}
 .drawer-menu>button:active,.profile-row:active,.history-row:active{background:#eef3ff}
@@ -127,10 +104,9 @@ body{color:var(--app-ink);background:var(--app-canvas)}
 button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #80adff;outline-offset:2px}
 @media(max-width:360px){
   .topbar .profile{padding-right:6px;gap:4px}
-  .pi-card{padding:15px}
   .feed-video-title{font-size:13px}
   .answer-sheet-footer{padding-inline:11px}
 }
 @media(prefers-reduced-motion:reduce){
-  .doctor-top-tabs button,.feed-list-trigger,.feed-actions>button,.floating-ask,.doctor-suggestions button,.answer-sheet-footer .answer-expert-selector button,.video-list-row{transition:none}
+  .feed-list-trigger,.feed-actions>button,.floating-ask,.doctor-suggestions button,.answer-sheet-footer .answer-expert-selector button,.video-list-row{transition:none}
 }

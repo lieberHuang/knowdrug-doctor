@@ -1,6 +1,6 @@
-/* Doctor home, patient insights tabs and unified mobile question sheet. */
-:root{--doctor-tab-height:54px;--doctor-blue:#1e5cd1;--doctor-navy:#19365f}
-body[data-page="home"] .topbar,body[data-page="patientInsights"] .topbar{background:#fff;color:var(--doctor-navy);border-bottom:0;box-shadow:none}
+/* Doctor home and mobile question sheet. */
+:root{--doctor-blue:#1e5cd1;--doctor-navy:#19365f}
+body[data-page="home"] .topbar{background:#fff;color:var(--doctor-navy);border-bottom:0;box-shadow:none}
 .topbar .brand{font-size:19px;white-space:nowrap;letter-spacing:-.5px}
 .topbar .brand b{font-size:13px;color:#5b7aab;font-weight:600}
 body[data-page="home"] .topbar .brand b{color:#5b7aab}
@@ -9,15 +9,8 @@ body[data-page="home"] .topbar .brand b{color:#5b7aab}
 body[data-page="home"] .topbar .profile{color:#315586}
 .topbar .profile b{font-size:13px;font-weight:600}
 .topbar .profile .avatar{height:30px;width:30px}
-body[data-page="patientInsights"] .topbar .brand{display:flex}
-body[data-page="patientInsights"] .topbar .back-button,body[data-page="patientInsights"] .topbar-title{display:none}
-.doctor-top-tabs{height:var(--doctor-tab-height);position:sticky;top:calc(var(--header-height) + var(--safe-top));z-index:39;background:#fff;display:grid;grid-template-columns:1fr 1fr;padding:0 18px;box-shadow:0 1px 0 #dce7f6}
-.doctor-top-tabs button{min-height:50px;position:relative;color:#8b9cb2;font-size:16px;font-weight:550;letter-spacing:.02em}
-.doctor-top-tabs button[aria-selected="true"]{color:var(--doctor-navy);font-weight:700}
-.doctor-top-tabs button[aria-selected="true"]:after{content:"";position:absolute;left:30%;right:30%;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--doctor-blue)}
 body[data-page="home"] #main{padding:0}
-body[data-page="patientInsights"] #main{padding-top:17px}
-.video-feed{height:calc(var(--mobile-height,100vh) - var(--header-height) - var(--doctor-tab-height) - var(--safe-top) - var(--safe-bottom));background:#142a48}
+.video-feed{height:calc(var(--mobile-height,100vh) - var(--header-height) - var(--safe-top) - var(--safe-bottom));background:#142a48}
 .feed-media{object-fit:contain;background:#142a48}
 .feed-shade{background:linear-gradient(180deg,#132c4a55 0%,transparent 18%,transparent 62%,#10274799 86%,#091b37ec 100%)}
 .feed-tap{position:absolute;inset:0;z-index:1;width:100%;height:100%;padding:0;opacity:0;touch-action:pan-y;cursor:pointer}
@@ -71,5 +64,5 @@ body[data-page="patientInsights"] #main{padding-top:17px}
 .answer-sheet-footer .ask-send:disabled{opacity:.55}
 .voice-status{padding:6px 2px 0}
 .keyboard-open .answer-sheet{height:calc(var(--mobile-view-height,100vh) - 8px)}
-@media(max-width:360px){.topbar .brand{font-size:16px}.topbar .brand b{font-size:11px}.topbar .profile b{font-size:12px}.doctor-top-tabs{padding:0 12px}.feed-story h2{font-size:14px}.answer-scroll{padding-inline:12px}.answer-sheet-footer{padding-inline:10px}.answer-sheet-head{padding-inline:10px}}
-@media(max-height:500px){.doctor-top-tabs{height:44px}.video-feed{height:calc(var(--mobile-height,100vh) - var(--header-height) - 44px - var(--safe-top) - var(--safe-bottom))}.answer-sheet{height:calc(var(--mobile-view-height,100vh) - 4px)}.answer-sheet-head{padding-block:6px}.answer-scroll{padding-top:10px}.answer-sheet-footer{padding-top:6px;padding-bottom:calc(6px + var(--safe-bottom))}.feed-story{bottom:113px}}
+@media(max-width:360px){.topbar .brand{font-size:16px}.topbar .brand b{font-size:11px}.topbar .profile b{font-size:12px}.feed-story h2{font-size:14px}.answer-scroll{padding-inline:12px}.answer-sheet-footer{padding-inline:10px}.answer-sheet-head{padding-inline:10px}}
+@media(max-height:500px){.answer-sheet{height:calc(var(--mobile-view-height,100vh) - 4px)}.answer-sheet-head{padding-block:6px}.answer-scroll{padding-top:10px}.answer-sheet-footer{padding-top:6px;padding-bottom:calc(6px + var(--safe-bottom))}.feed-story{bottom:113px}}

@@ -4,21 +4,6 @@
 .topbar .profile{width:44px;min-width:44px;height:44px;min-height:44px;padding:2px;border-radius:50%;background:#fff;border-color:#fff;box-shadow:0 3px 14px #8f522016}
 .topbar .profile .avatar{width:38px;height:38px;border:0;background:#fff0e4;color:#bd632c;font-size:16px}
 .topbar .profile b{display:none}
-.doctor-top-tabs{
-  position:sticky;isolation:isolate;
-  padding:5px 19px;border:0;box-shadow:none;background:#fff0dfd9;
-}
-.doctor-top-tabs::before{
-  content:"";position:absolute;z-index:-1;inset:5px 19px;
-  border:2px solid #ff6b00;border-radius:999px;background:#fff2e5;
-}
-.doctor-top-tabs button{position:relative;min-height:44px;border-radius:999px;color:#e7650b;font-size:15px;font-weight:700}
-.doctor-top-tabs button[aria-selected="true"]{background:#ff6b00;color:#fff;box-shadow:none}
-.doctor-top-tabs button:first-child[aria-selected="true"]{border-radius:999px 0 0 999px}
-.doctor-top-tabs button:last-child[aria-selected="true"]{border-radius:0 999px 999px 0}
-.doctor-top-tabs button[aria-selected="true"]:after{display:none}
-.doctor-top-tabs button:active{background:#ffe1cc}
-.doctor-top-tabs button[aria-selected="true"]:active{background:#e95f00}
 .video-feed,.feed-slide{background:#fff1e5;background-image:none}
 .feed-slide{color:#2d2927}
 .feed-topline{top:9px;left:18px;right:18px;min-height:44px;align-items:center;gap:9px}
@@ -77,44 +62,14 @@
 .floating-ask span{display:block}
 .feed-floating-actions :is(.floating-ask,.feed-contact):active{background:linear-gradient(145deg,#fff8f0c7,#ffd5b5b8)}
 .feed-floating-actions :is(.floating-ask,.feed-contact):focus-visible{outline:3px solid #723a1a;outline-offset:3px}
-.pi-card{border:0;border-radius:22px;background:#fff;box-shadow:0 5px 20px #89552808}
-.pi-card h2{font-weight:750}.pi-card h3{font-weight:650}
-.pi-chart-switch{display:flex;gap:8px;background:transparent;padding:0;margin:14px 0 16px}
-.pi-chart-switch button{flex:0 1 auto;width:auto;min-width:0;min-height:40px;padding:7px 13px;border-radius:999px;background:#fff2e9;color:#423a36;white-space:nowrap}
-.pi-chart-switch button[aria-pressed="true"]{background:#ff6b00;color:#fff;box-shadow:none}
-.pi-chart{background:#fff5ee;border:0;border-radius:14px}
-.pi-chart-row{color:#8b8585}.pi-chart-row strong{color:#302b29;font-weight:700}
-.pi-chart-track{background:#ffd8bc}.pi-chart-track i{background:#ff6b00}
-.pi-topics{gap:8px;margin:14px 0 18px}
-.pi-topics button{min-height:39px;padding:7px 12px;border:0;border-radius:999px;background:#fff2e9;color:#443b36;font-size:13px}
-.pi-topics button[aria-pressed="true"]{border:0;background:#ff6b00;color:#fff;box-shadow:none}
-.pi-topics button:active{background:#ffdfc8}
-.pi-questions li{border:0;padding:0}
-.pi-question summary{min-height:55px;gap:11px;padding:10px 0}
-.pi-question summary::before{
-  content:"Q";display:grid;place-items:center;flex:0 0 26px;
-  width:26px;height:26px;border-radius:7px;background:#ff6b00;
-  color:#fff;font-size:15px;font-weight:750;line-height:1;
-}
-.pi-question summary>span{flex:1;color:#393331;font-size:14px;font-weight:600}
-.pi-question summary>i{border-color:#827f83}
-.pi-question[open]{margin:0;padding:0;border-radius:0;background:transparent}
-.pi-answer{position:relative;margin:1px 0 12px 37px;padding:2px 0 2px 33px;color:#858186;font-size:13px;line-height:1.75}
-.pi-answer::before{
-  content:"A";position:absolute;left:0;top:2px;display:grid;place-items:center;
-  width:24px;height:24px;border-radius:6px;background:#ffe5d5;
-  color:#ef6c24;font-size:14px;font-weight:750;line-height:1;
-}
 @media(max-width:360px){
   .topbar .brand{font-size:17px}.topbar .brand-wordmark{gap:3px}.topbar .brand-wordmark small{font-size:.64em}
-  .doctor-top-tabs{padding-inline:12px}.doctor-top-tabs::before{left:12px;right:12px}
   .feed-topline{left:13px;right:13px}.feed-video-title{font-size:15px}
   .feed-media,.feed-slide[data-video-id="introduction"] .feed-media{left:12px;right:12px;width:calc(100% - 24px)}
   .feed-shade{left:12px;right:12px}
   .feed-progress{left:68px;right:15px}.feed-actions>button:first-child{left:13px}
   .feed-floating-actions{right:13px;bottom:calc(var(--safe-bottom) + 104px)}
   .feed-floating-actions :is(.floating-ask,.feed-contact){width:58px;min-width:58px;height:58px;min-height:58px}
-  .pi-chart-switch{gap:5px}.pi-chart-switch button{padding-inline:9px;font-size:12px}
 }
 @media(max-height:600px){
   .feed-media,.feed-slide[data-video-id="introduction"] .feed-media{top:56px;height:calc(100% - 56px)}
