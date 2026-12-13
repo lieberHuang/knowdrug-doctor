@@ -34,6 +34,7 @@ const DoctorDemo = (() => {
   let accountId = read('active-doctor', '');
   const legacyAccountId = accountId;
   let selectedRep = '';
+  let invitedSample;
 
   const account = () => read('doctors', {})[accountId];
   const canUse = () => Boolean(account()?.phoneAuthorizedAt && account().enabled && !account().closedAt);
@@ -75,6 +76,9 @@ const DoctorDemo = (() => {
       history.replaceState(history.state, '', url);
     }
     const invitedVideoId = invitation?.videoId || '';
+    if (targeted && invitedVideoId.startsWith(`sample-${targeted}-`)) {
+      invitedSample = VideoDesk.videos(targeted, { includeSamples: true }).find(video => video.id === invitedVideoId);
+    }
     const defaultTopic = targeted === primaryRep && defaultTopics.find(video => video.id === invitedVideoId);
     const videoId = defaultTopic
       ? playlist(primaryRep).find(video => video.clip.src === defaultTopic.clip.src)?.id || invitedVideoId
@@ -114,7 +118,9 @@ const DoctorDemo = (() => {
 
   function playlist(repId) {
     const delivered = VideoDesk.videos(repId);
-    const welcome = delivered.find(video => video.id === welcomeId)
+    const sample = invitedSample?.repId === repId ? invitedSample : null;
+    if (sample) delivered.unshift(sample);
+    const welcome = (sample?.isIntroduction ? sample : delivered.find(video => video.id === welcomeId))
       || delivered.find(video => video.isIntroduction) || defaultWelcome;
     const topics = defaultTopics.map(topic => {
       const match = delivered.find(video => video.clip.src === topic.clip.src);

@@ -52,11 +52,30 @@ const VideoDesk = (() => {
     completedVideo({ id: 'ready-' + primaryRep, repId: primaryRep, title: '数字人欢迎视频', description: '代表介绍与联系入口。', contactAt: 8, source: clip('welcome'), at: completedAt }),
     completedVideo({ id: 'ready-' + secondaryRep, repId: secondaryRep, title: '肺癌围术期情景互动', description: '围术期相关学术资料解读。', source: clip('perioperative'), at: completedAt })
   ];
+  const knowledgeClip = {
+    id: 'knowledge-answer', type: 'narration', duration: 30, captions,
+    src: asset('knowledge-answer-v1.mp4'), poster: asset('knowledge-answer-v1.jpg'),
+    script: '日达仙产品介绍。'
+  };
+  const sampleClips = [
+    [clip('welcome'), '数字人欢迎视频'],
+    [clip('perioperative'), '肺癌围术期，指南为什么把胸腺法新写进去了'],
+    [clip('oncology'), '胸腺法新在肿瘤治疗中的优势'],
+    [clip('pd1'), 'PD-1时代，免疫调节剂还能一起用吗？'],
+    [knowledgeClip, '同样叫胸腺肽，为什么选日达仙']
+  ];
+  const representativeSamples = initialVideos.flatMap(initial => sampleClips
+    .filter(([source]) => source.src !== initial.clip.src)
+    .map(([source, title]) => completedVideo({
+      id: `sample-${initial.repId}-${source.id}`, repId: initial.repId, source, title,
+      contactAt: source.id === 'welcome' ? 8 : null, at: completedAt
+    })));
 
-  function videos(repId) {
+  function videos(repId, { includeSamples = false } = {}) {
     const approved = requests(repId).filter(request => request.status === 'published').map(request => request.video);
     const settings = read('video-player-settings', {});
-    return [...read('published-videos', []), ...initialVideos, ...approved]
+    const samples = includeSamples ? representativeSamples : [];
+    return [...read('published-videos', []), ...initialVideos, ...approved, ...samples]
       .filter(item => !repId || item.repId === repId)
       .map(item => ({ ...item, isIntroduction: item.isIntroduction ?? (item.clip.src === clip('welcome').src), ...settings[item.id] }))
       .sort((a, b) => b.at.localeCompare(a.at));
