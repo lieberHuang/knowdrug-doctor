@@ -64,9 +64,6 @@ const DoctorDemo = (() => {
     }
     if (targeted && storedInvitation() && !storedInvitation().doctorId) {
       update('invitations', {}, links => ({ ...links, [token]: { ...links[token], doctorId: accountId } }));
-      if (invitation.note && !read('notes', {})[targeted]?.[accountId]) {
-        update('notes', {}, notes => ({ ...notes, [targeted]: { ...notes[targeted], [accountId]: invitation.note } }));
-      }
     }
     selectedRep = targeted || reps()[0]?.id || '';
     if (token || sampleMode) {
