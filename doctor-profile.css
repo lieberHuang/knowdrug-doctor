@@ -1,0 +1,72 @@
+.avatar > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-card > div { min-width: 0; overflow-wrap: anywhere; }
+.profile-card .avatar { flex-shrink: 0; }
+
+.doctor-profile-form { display: grid; gap: 18px; }
+.doctor-profile-fields {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--doctor-surface);
+}
+.doctor-profile-photo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.doctor-profile-photo .avatar, .doctor-wechat-identity .avatar {
+  width: 60px;
+  height: 60px;
+  flex: 0 0 60px;
+  border-color: var(--doctor-divider);
+  background: var(--doctor-accent-soft);
+  color: var(--doctor-accent);
+  font-size: var(--doctor-type-title);
+}
+.doctor-avatar-picker, .doctor-wechat-actions button:first-child {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--doctor-accent-soft);
+  color: var(--doctor-text);
+  font-size: var(--doctor-type-label);
+}
+.doctor-avatar-picker { position: relative; }
+.doctor-avatar-picker:focus-within { outline: 2px solid var(--doctor-accent); outline-offset: 2px; }
+.doctor-avatar-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.doctor-profile-fields > label { display: grid; gap: 6px; }
+.doctor-profile-fields input[type="text"] {
+  min-width: 0;
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 12px;
+  border: 1px solid var(--doctor-divider);
+  border-radius: 10px;
+  background: #fffaf6;
+  color: var(--doctor-text);
+  font-size: 1rem;
+}
+.doctor-profile-error { color: #a72920; font-size: var(--doctor-type-caption); }
+.doctor-profile-error:empty { display: none; }
+
+.wechat-profile-sheet .modal-top { margin-bottom: 10px; }
+.doctor-wechat-consent > p { margin: 0 0 14px; }
+.doctor-wechat-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--doctor-surface);
+  color: var(--doctor-text);
+}
+.doctor-wechat-identity strong { font-weight: 500; }
+.doctor-wechat-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
+.doctor-wechat-actions .primary-button { margin: 0; }

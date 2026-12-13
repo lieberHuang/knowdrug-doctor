@@ -1,0 +1,19 @@
+@media (min-width: 481px) {
+  :root, body, body[data-page="home"] { background: #fff; }
+
+  .app-shell, .doctor-contact-card, #profile-drawer, #answer-sheet,
+  #modal.video-list-sheet, #sheet { box-shadow: none; }
+
+  .rep-login { width: min(100%, 480px); margin-inline: auto; }
+
+  dialog::backdrop, dialog.rw-loading::backdrop, #modal::backdrop,
+  #answer-sheet::backdrop, #profile-drawer::backdrop {
+    --frame-margin: calc((100% - 480px) / 2);
+    background: linear-gradient(to right,
+      #fff var(--frame-margin),
+      #1c171580 var(--frame-margin) calc(100% - var(--frame-margin)),
+      #fff calc(100% - var(--frame-margin)));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}

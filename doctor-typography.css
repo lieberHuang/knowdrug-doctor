@@ -1,0 +1,124 @@
+/* Shared type scale for the Chinese doctor interface. */
+:root {
+  --doctor-font: system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Noto Sans CJK SC", "Microsoft YaHei", sans-serif;
+  --doctor-type-title: 1.125rem;
+  --doctor-type-section: 1rem;
+  --doctor-type-body: .9375rem;
+  --doctor-type-label: .875rem;
+  --doctor-type-caption: .75rem;
+  --doctor-type-compact: .6875rem;
+  font-family: var(--doctor-font);
+  font-size: 100%;
+}
+
+body {
+  font-family: inherit;
+  font-size: var(--doctor-type-body);
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.topbar-title, .answer-sheet-head h2, .modal-top h2, .history-toolbar h2,
+.profile-card h2, .doctor-feed-empty h2 {
+  font-size: var(--doctor-type-title);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.feed-video-title, .doctor-ai-welcome h3, .kd-thinking-head strong,
+.payq-title, #modal-content h3, .empty-state h3 {
+  font-size: var(--doctor-type-section);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.feed-video-title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.drawer-profile-text strong, .video-list-info strong, .history-row b, .answer-person strong,
+.answer-followups h3, .payq-route h4, .payq-product-head h3, .payq-product-head h4,
+.payq-responsibility > strong, .doctor-representative-row strong {
+  font-size: var(--doctor-type-body);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.answer-question, .answer-card > p, #modal-content > p, .doctor-agreement-items p,
+.doctor-phone-form label {
+  font-size: var(--doctor-type-body);
+  line-height: 1.6;
+}
+
+.doctor-phone-form input, #question, .video-list-sheet .video-search input {
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.primary-button, .doctor-contact-actions > *, .doctor-logout-actions button {
+  font-size: var(--doctor-type-body);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.doctor-phone-form label, .doctor-logout-actions [data-confirm-logout] { font-weight: 500; }
+
+.topbar .profile .avatar, .doctor-rep-picker [role="tab"], .feed-list-trigger,
+.answer-sheet-footer .answer-expert-selector button,
+.answer-sheet-footer .answer-expert-selector button[aria-pressed="true"], .text-button,
+.answer-error button, .payq-route button, .payq-scope button, .payq-contact {
+  font-size: var(--doctor-type-label);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+#profile-drawer .drawer-menu > button, .profile-row, .doctor-agreement-items summary,
+.doctor-suggestions button, .answer-followups button, .kd-thinking-step,
+.doctor-contact-qr figcaption, .payq-subtitle, .payq-program-intro, .payq-route p,
+.payq-scope p, .payq-deduct, .payq-deduct strong, .video-list-empty {
+  font-size: var(--doctor-type-label);
+  line-height: 1.5;
+}
+
+#profile-drawer .drawer-menu > button, .profile-row { font-weight: 400; }
+.kd-thinking-step.is-active, .payq-ratio strong, .payq-plan-table th,
+.payq-plan-table tbody tr:last-child td { font-weight: 500; }
+
+.drawer-profile-text small, #drawer-hospital, .profile-card p, .history-row small,
+.video-list-info small, .doctor-representative-row span:last-child, .answer-tools button,
+.stream-status, .voice-status, .doctor-phone-error, .payq-plan-table,
+.payq-ratio strong, .payq-ratio small, .payq-tip, #toast {
+  font-size: var(--doctor-type-caption);
+  line-height: 1.5;
+}
+
+.feed-floating-actions .feed-quick-action, .feed-filing, .payq-ribbon, .payq-product-head span {
+  font-size: var(--doctor-type-compact);
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.feed-progress {
+  font-size: var(--doctor-type-caption);
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.feed-list-trigger, .video-list-info small, .payq-plan-table, .payq-ratio,
+.payq-responsibility > b {
+  font-variant-numeric: tabular-nums;
+}
+
+.payq-responsibility > b { font-size: 1.375rem; font-weight: 600; }
+.payq-responsibility small { font-size: var(--doctor-type-caption); }
+
+@media (max-width: 360px) {
+  .feed-video-title { font-size: var(--doctor-type-body); }
+  .feed-progress { font-size: var(--doctor-type-compact); }
+}
