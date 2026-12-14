@@ -5,8 +5,7 @@ const icon=name=>`<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const doctorStorageKey=key=>`medlink-video-desk-${DoctorDemo.account()?.id||'guest'}:${key}`;
 const storage={get(key,fallback){try{return JSON.parse(localStorage.getItem(doctorStorageKey(key)))??fallback;}catch{return fallback;}},set(key,value){try{localStorage.setItem(doctorStorageKey(key),JSON.stringify(value));return true;}catch{toast('保存失败，请检查浏览器存储空间');return false;}}};
-const invitedVideoId = DoctorDemo.applyInvitation();
-let visibleVideos = DoctorDemo.videos();
+let visibleVideos = [];
 const defaultDoctor={name:'张医生',avatar:'',department:'',hospital:'',wechatAuthorized:false};
 const demoWechatProfile={name:'张晨',avatar:'assets/wechat-profile.png'};
 let doctor={...defaultDoctor},sessions=[],activeSession=null,currentPage='home',answering=false,requestSession=null,requestController=null,streamText='';
@@ -52,7 +51,6 @@ function loadDoctorHistory(){
   storage.set('sessions',sessions);storage.set('content-version',7);
  }
 }
-loadDoctorHistory();
 function state(){return history.state||{page:'home'};}
 function commitState(next,replace=false){history[replace?'replaceState':'pushState'](next,'');applyState(next);}
 function closeDialog(dialog){if(dialog.open){ignoredCloses.add(dialog);dialog.close();}}
@@ -653,6 +651,10 @@ SaishengDemo.watch(['doctors','published-videos','video-requests','video-player-
 });
 history.scrollRestoration='manual';
 history.replaceState({page:'home'},'');
-loadRepresentativeVideos(invitedVideoId);
-applyState({page:'home'});
-DoctorDemo.track('login');
+VideoDesk.ready.then(()=>{
+ const invitedVideoId=DoctorDemo.applyInvitation();
+ loadDoctorHistory();
+ loadRepresentativeVideos(invitedVideoId);
+ applyState({page:'home'});
+ DoctorDemo.track('login');
+});

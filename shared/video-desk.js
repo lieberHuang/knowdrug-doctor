@@ -8,6 +8,8 @@ const VideoDesk = (() => {
     [primaryRep]: { name: '林晓', photo: cover, phone: '13900000118', modeled: true, contactQr: asset('contact-qr-26118.png') },
     [secondaryRep]: { name: '谢安琪', photo: cover, phone: '13900000113', modeled: true, contactQr: asset('contact-qr-26113.png') }
   };
+  const catalogURL = 'https://101.132.38.176/media/library/catalog.json';
+  let cloud = null;
   const requiredClips = {
     welcome: { title: '数字人欢迎视频', type: 'narration', file: 'welcome-intro-20261116.mp4', duration: 30, poster: 'welcome-intro-20261116.jpg' },
     perioperative: { title: '肺癌围术期情景互动', type: 'interaction', file: 'perioperative-v2.mp4', duration: 30, poster: 'perioperative-v2.jpg' },
@@ -40,8 +42,10 @@ const VideoDesk = (() => {
       }));
   }
 
+  const bundledClip = clipId => gallery.find(item => item.id === clipId);
+
   function clip(clipId) {
-    return gallery.find(item => item.id === clipId);
+    return cloud?.clips.get(clipId) || bundledClip(clipId);
   }
 
   function completedVideo({ id, repId, title, description, filingNumber = '', contactAt = null, source, at }) {
@@ -71,14 +75,86 @@ const VideoDesk = (() => {
       contactAt: source.id === 'welcome' ? 8 : null, at: completedAt
     })));
 
-  function videos(repId, { includeSamples = false } = {}) {
-    const approved = requests(repId).filter(request => request.status === 'published').map(request => request.video);
+  function normalizeCatalog(catalog) {
+    if (catalog?.version !== 1 || !catalog.clips || !catalog.playlists) throw new Error('视频目录格式有误');
+    const mediaURL = (file, pattern) => {
+      if (typeof file !== 'string' || !pattern.test(file)) throw new Error('视频文件地址有误');
+      return new URL(file, catalogURL).href;
+    };
+    const sources = new Map();
+    const clips = new Map(Object.entries(catalog.clips).map(([id, entry]) => {
+      if (!entry || typeof entry.title !== 'string' || !Number.isFinite(entry.duration) || entry.duration <= 0 ||
+          !['narration', 'interaction'].includes(entry.type)) throw new Error('视频资料不完整');
+      const source = {
+        id, title: entry.title, type: entry.type, duration: entry.duration, script: entry.script || '', captions,
+        src: mediaURL(entry.file, /^[a-z\d][\w.-]*\.mp4$/i),
+        poster: mediaURL(entry.poster, /^[a-z\d][\w.-]*\.(?:jpe?g|png|webp)$/i)
+      };
+      sources.set(entry.file, source);
+      if (entry.legacyFile) sources.set(entry.legacyFile, source);
+      for (const previous of entry.previousFiles || []) sources.set(previous, source);
+      return [id, source];
+    }));
+    const playlists = new Map(['representative', 'doctor'].map(audience => {
+      const lists = catalog.playlists[audience];
+      if (!lists || typeof lists !== 'object' || Array.isArray(lists)) throw new Error('视频列表不完整');
+      return [audience, new Map(Object.entries(lists).map(([repId, rows]) => [repId, rows.map(row => {
+        const source = clips.get(row.clipId);
+        if (!source || typeof row.id !== 'string' || typeof row.title !== 'string' || !Number.isFinite(Date.parse(row.at))) {
+          throw new Error('视频记录不完整');
+        }
+        return {
+          ...completedVideo({ ...row, repId, source }),
+          isIntroduction: Boolean(row.isIntroduction)
+        };
+      })]))];
+    }));
+    return { clips, sources, playlists };
+  }
+
+  async function loadCatalog() {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3500);
+    try {
+      const response = await fetch(catalogURL, { cache: 'no-store', credentials: 'omit', signal: controller.signal });
+      if (response.ok) cloud = normalizeCatalog(await response.json());
+    } catch { /* Keep the bundled library available if the server is unreachable. */ }
+    finally { clearTimeout(timeout); }
+  }
+
+  const sourceName = media => new URL(media.src, root).pathname.split('/').at(-1);
+  const sameSource = (a, b) => {
+    const first = sourceName(a);
+    const second = sourceName(b);
+    return first === second || Boolean(cloud?.sources.has(first) && cloud.sources.get(first) === cloud.sources.get(second));
+  };
+
+  function withPlayerSettings(items) {
     const settings = read('video-player-settings', {});
-    const samples = includeSamples ? representativeSamples : [];
-    return [...read('published-videos', []), ...initialVideos, ...approved, ...samples]
+    return items.map(item => ({ ...item, isIntroduction: item.isIntroduction ?? sameSource(item.clip, clip('welcome')), ...settings[item.id] }));
+  }
+
+  function localVideos(repId) {
+    const approved = requests(repId).filter(request => request.status === 'published').map(request => request.video);
+    const items = [...read('published-videos', []), ...approved]
       .filter(item => !repId || item.repId === repId)
-      .map(item => ({ ...item, isIntroduction: item.isIntroduction ?? (item.clip.src === clip('welcome').src), ...settings[item.id] }))
-      .sort((a, b) => b.at.localeCompare(a.at));
+      .map(item => {
+        const source = cloud?.sources.get(sourceName(item.clip));
+        return source ? { ...item, clip: { ...item.clip, src: source.src, poster: source.poster, duration: source.duration } } : item;
+      });
+    return withPlayerSettings(items);
+  }
+
+  function cloudPlaylist(repId, audience) {
+    if (!cloud) return null;
+    const lists = cloud.playlists.get(audience);
+    return withPlayerSettings(repId ? lists.get(repId) || [] : [...lists.values()].flat());
+  }
+
+  function videos(repId, { includeSamples = false } = {}) {
+    const bundled = includeSamples ? [...initialVideos, ...representativeSamples] : initialVideos;
+    const published = cloudPlaylist(repId, 'representative') ?? withPlayerSettings(bundled.filter(item => !repId || item.repId === repId));
+    return [...localVideos(repId), ...published].sort((a, b) => b.at.localeCompare(a.at));
   }
 
   function savePlayerSettings(id, { filingNumber = '', contactAt = '' }) {
@@ -159,5 +235,10 @@ const VideoDesk = (() => {
     update('video-requests', [], records => records.map(item => item.id === id ? record : item));
   }
 
-  return { gallery, representatives, videos, savePlayerSettings, publish, requests, quota, requestVideo, advanceRequest, statusLabels };
+  const ready = loadCatalog();
+  return {
+    ready, get gallery() { return cloud ? [...cloud.clips.values()] : gallery; },
+    bundledClip, cloudPlaylist, localVideos, sameSource, representatives, videos, savePlayerSettings, publish, requests, quota,
+    requestVideo, advanceRequest, statusLabels
+  };
 })();

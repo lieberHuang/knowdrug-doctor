@@ -12,7 +12,7 @@ const DoctorDemo = (() => {
     ['oncology', '胸腺法新在肿瘤治疗中的优势'],
     ['pd1', 'PD-1时代，免疫调节剂还能一起用吗？']
   ].map(([templateId, title]) => {
-    const source = VideoDesk.gallery.find(item => item.id === templateId);
+    const source = VideoDesk.bundledClip(templateId);
     const id = 'doctor-' + templateId;
     const isIntroduction = templateId === 'welcome';
     return { id, title, type: source.type, isIntroduction, contactAt: isIntroduction ? 8 : null, clip: { ...source, id, title } };
@@ -78,7 +78,7 @@ const DoctorDemo = (() => {
     }
     const defaultTopic = targeted === primaryRep && defaultTopics.find(video => video.id === invitedVideoId);
     const videoId = defaultTopic
-      ? playlist(primaryRep).find(video => video.clip.src === defaultTopic.clip.src)?.id || invitedVideoId
+      ? playlist(primaryRep).find(video => VideoDesk.sameSource(video.clip, defaultTopic.clip))?.id || invitedVideoId
       : invitedVideoId;
     invitation = null;
     return videoId;
@@ -114,8 +114,15 @@ const DoctorDemo = (() => {
   }
 
   function playlist(repId) {
-    const delivered = VideoDesk.videos(repId);
     const sample = invitedSample?.repId === repId ? invitedSample : null;
+    const cloud = VideoDesk.cloudPlaylist(repId, 'doctor');
+    if (cloud) {
+      const related = [...(sample ? [sample] : []), ...VideoDesk.localVideos(repId)];
+      const featured = cloud.map(video => related.find(item => VideoDesk.sameSource(item.clip, video.clip)) || video);
+      const ids = new Set(featured.map(video => video.id));
+      return [...featured, ...related.filter(video => !ids.has(video.id))];
+    }
+    const delivered = VideoDesk.videos(repId);
     if (sample) delivered.unshift(sample);
     const welcome = (sample?.isIntroduction ? sample : delivered.find(video => video.id === welcomeId))
       || delivered.find(video => video.isIntroduction) || defaultWelcome;
@@ -132,7 +139,7 @@ const DoctorDemo = (() => {
   function videos() {
     const allowed = canUse();
     if (allowed && !selectedRep) return [];
-    const items = allowed ? playlist(selectedRep) : [playlist(guestRepId())[0]];
+    const items = allowed ? playlist(selectedRep) : playlist(guestRepId()).filter(video => video.isIntroduction).slice(0, 1);
     return items.map(video => ({
       ...video.clip, title: video.title,
       isIntroduction: video.isIntroduction, filingNumber: video.type === 'interaction' ? video.filingNumber : '', contactAt: video.contactAt
