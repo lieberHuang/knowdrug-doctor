@@ -14,6 +14,7 @@ const EXPERTS={drug:{name:'药品专家',questions:['日达仙说明书应重点
 let expertKey='drug',expertDrafts={drug:'',insurance:''};
 let activeVideo=0,muted=true,manuallyPaused=false,feedObserver,toastTimer,recognition=null,voiceEpoch=0,listening=false;
 let playbackRate=1;
+let playbackControlsTimer,seekPointerId=null;
 const playbackSessions=new WeakMap();
 let pendingBack=false;const ignoredCloses=new WeakSet();
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -220,6 +221,8 @@ function videoSlide(clip,index){
 }
 function renderFeed(resume){
  feedObserver?.disconnect();
+ clearTimeout(playbackControlsTimer);
+ seekPointerId=null;
  syncVideoLike();
  if(!visibleVideos.length){
   const authorized=DoctorDemo.canUse();
@@ -301,6 +304,18 @@ function setPlaybackControls(slide,open){
  tap.setAttribute('aria-expanded',String(open));
  tap.setAttribute('aria-label',open?'收起播放控件':'显示播放控件');
  $('.feed-progress',slide).hidden=!open;
+ if(!open)seekPointerId=null;
+ restartPlaybackControlsTimer(slide);
+}
+function restartPlaybackControlsTimer(slide){
+ clearTimeout(playbackControlsTimer);
+ if(!slide||$('.feed-progress',slide).hidden||seekPointerId!==null)return;
+ playbackControlsTimer=setTimeout(()=>{
+  if(!slide.isConnected)return;
+  const focusInControls=document.activeElement?.closest('.feed-progress,.video-play')?.closest('.feed-slide')===slide;
+  setPlaybackControls(slide,false);
+  if(focusInControls)$('.feed-tap',slide).focus({preventScroll:true});
+ },5000);
 }
 function togglePlaybackControls(index){
  if(index!==activeVideo)return;
@@ -645,6 +660,24 @@ document.addEventListener('click',async event=>{
  if(target.dataset.copy!==undefined){const answer=activeSession?.messages[Number(target.dataset.copy)]?.answer;if(answer){try{await navigator.clipboard.writeText(answer.title+'\n'+answer.body);toast('回答已复制');}catch{toast('请长按回答文字复制');}}}
 });
 $('#modal-content').addEventListener('input',event=>{if(event.target.id!=='video-search')return;const query=event.target.value.trim().toLocaleLowerCase('zh-CN');let matches=0;$$('[data-video-choice]',$('#modal-content')).forEach(row=>{row.hidden=!visibleVideos[Number(row.dataset.videoChoice)].title.toLocaleLowerCase('zh-CN').includes(query);if(!row.hidden)matches++;});$('.video-list-empty',$('#modal-content')).hidden=matches>0;});
+for(const type of ['pointerdown','click','focusin','keydown','input','change']){
+ feed.addEventListener(type,event=>{
+  const slide=event.target.closest('.feed-progress,.video-play')?.closest('.feed-slide.is-active');
+  if(slide)restartPlaybackControlsTimer(slide);
+ });
+}
+feed.addEventListener('pointerdown',event=>{
+ if(!event.isPrimary||event.button!==0||!event.target.matches('.feed-slide.is-active [data-seek]'))return;
+ seekPointerId=event.pointerId;
+ clearTimeout(playbackControlsTimer);
+});
+for(const type of ['pointerup','pointercancel']){
+ document.addEventListener(type,event=>{
+  if(event.pointerId!==seekPointerId)return;
+  seekPointerId=null;
+  restartPlaybackControlsTimer($('.feed-slide.is-active',feed));
+ });
+}
 feed.addEventListener('input',event=>{
  if(event.target.dataset.seek===undefined)return;
  if(!DoctorDemo.canUse()){openPhoneAuthorization();return;}
