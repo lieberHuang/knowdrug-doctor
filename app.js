@@ -202,12 +202,12 @@ function videoSlide(clip,index){
  return `<article class="feed-slide" data-video-index="${index}" data-video-id="${esc(clip.id)}" data-intro="${clip.isIntroduction===true}" aria-label="${esc(clip.title)}">
   <video class="feed-media" data-index="${index}" playsinline webkit-playsinline muted preload="${index===0?'auto':index===1?'metadata':'none'}" poster="${esc(clip.poster)}" src="${esc(clip.src)}" data-fallback-src="${esc(clip.fallbackSrc)}" aria-label="${esc(clip.title)}"></video>
   <div class="feed-shade"></div>
-  <button class="feed-tap" data-toggle-video="${index}" aria-label="播放或暂停视频" aria-pressed="false"></button>
+  <button type="button" class="feed-tap" data-playback-controls="${index}" aria-label="显示播放控件" aria-controls="feed-controls-${index}" aria-expanded="false"></button>
   <div class="feed-topline"><h2 class="feed-video-title">${esc(clip.title)}</h2><button type="button" class="feed-list-trigger" data-video-list aria-haspopup="dialog" aria-controls="modal" aria-label="查看全部视频${authorized?`，当前第 ${index+1} 个，共 ${visibleVideos.length} 个`:''}">${authorized?`<span>${index+1}/${visibleVideos.length}</span>`:'<span>视频列表</span>'}${icon('grid')}</button></div>
   ${clip.filingNumber?`<span class="feed-filing">备案号 ${esc(clip.filingNumber)}</span>`:''}
-  <span class="video-play" data-play-icon="${index}" aria-hidden="true">${icon('play')}</span>
+  <button type="button" class="video-play" data-toggle-video="${index}" aria-label="播放视频">${icon('play')}</button>
   <div class="feed-story"><h2>${esc(clip.title)}</h2>${clip.captions.length?`<p class="feed-caption" data-caption="${index}">${esc(clip.captions[0][1])}</p>`:''}</div>
-  <div class="feed-progress">
+  <div class="feed-progress" id="feed-controls-${index}" hidden>
    <button type="button" class="feed-control feed-volume" data-mute="${index}" aria-label="${muted?'开启声音':'静音'}" aria-pressed="${!muted}">${icon(muted?'muted':'volume')}</button>
    <div class="feed-timeline">
     <button type="button" class="feed-control feed-play-toggle" data-toggle-video="${index}" aria-label="播放视频">${icon('play')}</button>
@@ -286,20 +286,50 @@ function warmNextVideo(index){
 }
 function syncVideoState(index){
  const media=$$('.feed-media')[index];if(!media)return;
- const slide=media.closest('.feed-slide'),glyph=icon(media.paused?'play':'pause');
+ const slide=media.closest('.feed-slide'),glyph=icon(media.paused?'play':'pause'),label=media.paused?'播放':'暂停';
+ const focusedPlayButton=document.activeElement===$('.video-play',slide);
  slide.classList.toggle('is-playing',!media.paused);
  $$('[data-toggle-video]',slide).forEach(control=>{
-  const compact=control.classList.contains('feed-play-toggle');
-  control.setAttribute('aria-label',media.paused?(compact?'播放':'播放视频'):(compact?'暂停':'暂停视频'));
+  control.setAttribute('aria-label',control.classList.contains('feed-play-toggle')?label:label+'视频');
   control.setAttribute('aria-pressed',String(!media.paused));
-  if(compact)control.innerHTML=glyph;
+  control.innerHTML=glyph;
  });
- $('[data-play-icon]',slide).innerHTML=glyph;
+ if(focusedPlayButton&&!media.paused)$('.feed-tap',slide).focus({preventScroll:true});
+}
+function setPlaybackControls(slide,open){
+ const tap=$('.feed-tap',slide);
+ tap.setAttribute('aria-expanded',String(open));
+ tap.setAttribute('aria-label',open?'收起播放控件':'显示播放控件');
+ $('.feed-progress',slide).hidden=!open;
+}
+function togglePlaybackControls(index){
+ if(index!==activeVideo)return;
+ const media=$$('.feed-media')[index];
+ const slide=media.closest('.feed-slide');
+ const open=$('.feed-progress',slide).hidden;
+ setPlaybackControls(slide,open);
+ if(open&&media.error){manuallyPaused=false;media.load();playActiveVideo();}
 }
 function pauseVideos(){for(const media of $$('.feed-media'))if(!media.paused)media.pause();}
 function canPlay(){return visibleVideos.length>0&&currentPage==='home'&&!document.hidden&&!state().answer&&!state().modal&&!state().drawer;}
 async function playActiveVideo(){if(!canPlay()||manuallyPaused)return;const media=$$('.feed-media')[activeVideo];if(!media||!media.paused)return;media.muted=muted;try{await media.play();}catch{syncVideoState(activeVideo);}}
-function activateVideo(index){if(!Number.isInteger(index)||index<0||index>=visibleVideos.length)return;if(index!==activeVideo){hideContactCard();pauseVideos();activeVideo=index;syncVideoLike();manuallyPaused=false;const media=$$('.feed-media')[index];try{media.currentTime=0;}catch{}$$('.feed-slide').forEach((slide,i)=>slide.classList.toggle('is-active',i===index));}$('#feed-position').textContent=`第 ${index+1} 个视频，共 ${visibleVideos.length} 个`;playActiveVideo();}
+function activateVideo(index){
+ if(!Number.isInteger(index)||index<0||index>=visibleVideos.length)return;
+ if(index!==activeVideo){
+  const slides=$$('.feed-slide');
+  setPlaybackControls(slides[activeVideo],false);
+  hideContactCard();
+  pauseVideos();
+  activeVideo=index;
+  syncVideoLike();
+  manuallyPaused=false;
+  const media=$('.feed-media',slides[index]);
+  try{media.currentTime=0;}catch{}
+  slides.forEach((slide,i)=>slide.classList.toggle('is-active',i===index));
+ }
+ $('#feed-position').textContent=`第 ${index+1} 个视频，共 ${visibleVideos.length} 个`;
+ playActiveVideo();
+}
 function scrollToVideo(index){index=Math.max(0,Math.min(visibleVideos.length-1,index));$('#video-feed').scrollTo({top:index*$('#video-feed').clientHeight,behavior:reduceMotion?'instant':'smooth'});if(!$('#video-feed').clientHeight)activateVideo(index);}
 async function toggleVideo(index){if(!DoctorDemo.canUse()||!visibleVideos[index])return;if(index!==activeVideo){activateVideo(index);return;}const media=$$('.feed-media')[index];if(!media.paused){manuallyPaused=true;media.pause();return;}manuallyPaused=false;try{if(media.error)media.load();await media.play();}catch{manuallyPaused=true;syncVideoState(index);toast('视频暂时无法播放，请稍后重试');}}
 function toggleMute(){muted=!muted;$$('.feed-media').forEach(media=>media.muted=muted);$$('[data-mute]').forEach(button=>{button.innerHTML=icon(muted?'muted':'volume');button.setAttribute('aria-label',muted?'开启声音':'静音');button.setAttribute('aria-pressed',String(!muted));});playActiveVideo();}
@@ -528,7 +558,7 @@ $('#question').addEventListener('focus',updateKeyboard);$('#question').addEventL
 $('#answer-close').onclick=()=>requestClose('answer');$('#modal-close').onclick=()=>requestClose('modal');$('#new-question').onclick=newConversation;
 $('#back').onclick=()=>{if(currentPage!=='home'&&history.length>1)history.back();else navigate('home',{replace:true});};$('.brand').onclick=event=>{event.preventDefault();navigate('home');};
 document.addEventListener('click',event=>{
- if(DoctorDemo.canUse()||event.target.closest('dialog')||!event.target.closest('button,a,input,select'))return;
+ if(DoctorDemo.canUse()||event.target.closest('dialog,.feed-tap')||!event.target.closest('button,a,input,select'))return;
  event.preventDefault();event.stopImmediatePropagation();openPhoneAuthorization();
 },true);
 const feed=$('#video-feed');
@@ -602,6 +632,7 @@ document.addEventListener('click',async event=>{
  if(target.dataset.retry!==undefined){const index=Number(target.dataset.retry),previous=activeSession?.messages[index-1];if(previous?.role==='user'&&!answering){activeSession.messages.splice(index-1,2);askQuestion(previous.text,{record:false});}return;}
  if(target.dataset.page){navigate(target.dataset.page);return;}
  if(target.dataset.toggleVideo!==undefined){toggleVideo(Number(target.dataset.toggleVideo));return;}
+ if(target.dataset.playbackControls!==undefined){togglePlaybackControls(Number(target.dataset.playbackControls));return;}
  if(target.hasAttribute('data-video-list')){openVideoList();return;}
  if(target.dataset.videoChoice!==undefined){const index=Number(target.dataset.videoChoice);if(Number.isInteger(index)&&index>=0&&index<visibleVideos.length){manuallyPaused=false;$('#video-feed').scrollTo({top:index*$('#video-feed').clientHeight,behavior:'instant'});activateVideo(index);requestClose('modal');}return;}
  if(target.dataset.mute!==undefined){toggleMute();return;}

@@ -7,9 +7,7 @@
   --doctor-divider: #f0d7c7;
   --doctor-gutter: 18px;
   --doctor-video-top: 54px;
-  --doctor-control-size: 44px;
-  --doctor-controls-bottom: 6px;
-  --doctor-video-edge: calc(var(--doctor-controls-bottom) + var(--doctor-control-size) + 6px);
+  --doctor-video-edge: 8px;
 }
 body, body[data-page="home"] { background: var(--doctor-paper); }
 .app-shell {
@@ -80,15 +78,25 @@ body[data-page="home"] #main, #home-page, #rep-video-panel {
   border-radius: 13px; object-fit: contain; object-position: center; background: #161311;
 }
 .feed-shade { display: none; }
+.feed-slide .feed-tap {
+  inset: var(--doctor-video-top) var(--doctor-gutter) var(--doctor-video-edge);
+  width: auto; height: auto; border: 0; border-radius: 13px; background: transparent; transform: none;
+}
 .feed-slide .video-play {
   top: calc(50% + (var(--doctor-video-top) - var(--doctor-video-edge)) * .5);
-  width: 60px; height: 60px; background: var(--doctor-accent); border: 0; box-shadow: none;
+  width: 60px; height: 60px; background: var(--doctor-accent); border: 0; box-shadow: none; pointer-events: auto;
+  transform: translate(-50%, -50%);
+}
+.feed-slide.is-playing .video-play,
+.feed-tap[aria-expanded="false"] ~ .video-play,
+.feed-progress[hidden] {
+  display: none;
 }
 .video-play svg { fill: #fff; color: #fff; width: 28px; height: 28px; }
 .feed-progress {
-  --feed-control-size: var(--doctor-control-size);
+  --feed-control-size: 44px;
   display: flex; align-items: center; gap: 7px;
-  inset: auto calc(var(--doctor-gutter) + 8px) var(--doctor-controls-bottom);
+  inset: auto calc(var(--doctor-gutter) + 8px) calc(var(--doctor-video-edge) + 12px);
   min-width: 0; height: var(--feed-control-size); color: var(--doctor-subtle);
   font-size: 13px; line-height: 1; text-shadow: none; font-variant-numeric: tabular-nums;
 }
