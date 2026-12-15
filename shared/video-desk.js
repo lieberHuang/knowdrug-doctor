@@ -4,6 +4,7 @@ const VideoDesk = (() => {
   const root = new URL('../', document.currentScript.src);
   const asset = name => new URL('knowdrug-representative/assets/' + name, root).href;
   const cover = asset('representative.jpg');
+  const drugNameText = value => String(value ?? '').replace(/日[达達]仙/g, '胸腺法新');
   const sampleRepresentatives = {
     [primaryRep]: { name: '林晓', photo: cover, phone: '13900000118', modeled: true, contactQr: asset('contact-qr-26118.png') },
     [secondaryRep]: { name: '谢安琪', photo: cover, phone: '13900000113', modeled: true, contactQr: asset('contact-qr-26113.png') }
@@ -26,7 +27,7 @@ const VideoDesk = (() => {
   const gallery = Object.entries(requiredClips).map(([id, clip]) => ({
     id, title: clip.title, type: clip.type, duration: clip.duration, src: asset(clip.file), poster: asset(clip.poster), script: scripts[id], captions
   }));
-  const statusLabels = { submitted: '待生成', generating: '生成中', reviewing: '待审核', rejected: '未通过', published: '已生成' };
+  const statusLabels = { submitted: '待生成', generating: '生成中', reviewing: '待审核', rejected: '未通过', published: '已生成', cancelled: '已取消' };
   const transitions = { submitted: ['generating'], generating: ['reviewing'], reviewing: ['published', 'rejected'], rejected: ['generating'] };
   const month = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit' });
   const initialDate = read('initial-video-date', '');
@@ -59,14 +60,14 @@ const VideoDesk = (() => {
   const knowledgeClip = {
     id: 'knowledge-answer', type: 'narration', duration: 30, captions,
     src: asset('knowledge-answer-v1.mp4'), poster: asset('knowledge-answer-v1.jpg'),
-    script: '日达仙产品介绍。'
+    script: '胸腺法新产品介绍。'
   };
   const sampleClips = [
     [clip('welcome'), '数字人欢迎视频'],
     [clip('perioperative'), '肺癌围术期，指南为什么把胸腺法新写进去了'],
     [clip('oncology'), '胸腺法新在肿瘤治疗中的优势'],
     [clip('pd1'), 'PD-1时代，免疫调节剂还能一起用吗？'],
-    [knowledgeClip, '同样叫胸腺肽，为什么选日达仙']
+    [knowledgeClip, '同样叫胸腺肽，为什么选胸腺法新']
   ];
   const representativeSamples = initialVideos.flatMap(initial => sampleClips
     .filter(([source]) => source.src !== initial.clip.src)
@@ -86,7 +87,7 @@ const VideoDesk = (() => {
       if (!entry || typeof entry.title !== 'string' || !Number.isFinite(entry.duration) || entry.duration <= 0 ||
           !['narration', 'interaction'].includes(entry.type)) throw new Error('视频资料不完整');
       const source = {
-        id, title: entry.title, type: entry.type, duration: entry.duration, script: entry.script || '', captions,
+        id, title: drugNameText(entry.title), type: entry.type, duration: entry.duration, script: drugNameText(entry.script), captions,
         src: mediaURL(entry.file, /^[a-z\d][\w.-]*\.mp4$/i),
         poster: mediaURL(entry.poster, /^[a-z\d][\w.-]*\.(?:jpe?g|png|webp)$/i)
       };
@@ -104,7 +105,7 @@ const VideoDesk = (() => {
           throw new Error('视频记录不完整');
         }
         return {
-          ...completedVideo({ ...row, repId, source }),
+          ...completedVideo({ ...row, title: drugNameText(row.title), description: drugNameText(row.description), repId, source }),
           isIntroduction: Boolean(row.isIntroduction)
         };
       })]))];
@@ -191,7 +192,7 @@ const VideoDesk = (() => {
   function quota(repId) {
     const limits = representatives()[repId]?.videoQuota || {};
     const currentMonth = month.format(Date.now());
-    const charged = requests(repId).filter(request => request.status !== 'rejected');
+    const charged = requests(repId).filter(request => !['rejected', 'cancelled'].includes(request.status));
     const narration = charged.filter(request => request.type === 'narration' && month.format(new Date(request.submittedAt)) === currentMonth);
     const interaction = charged.filter(request => request.type === 'interaction');
     return {
@@ -213,6 +214,14 @@ const VideoDesk = (() => {
     };
     update('video-requests', [], records => [record, ...records]);
     return record;
+  }
+
+  function cancelRequest(repId, id) {
+    update('video-requests', [], records => {
+      const request = records.find(item => item.id === id && item.repId === repId);
+      if (!request || request.status !== 'submitted') throw new Error('仅待生成的申请可取消，请查看当前状态。');
+      return records.map(item => item === request ? { ...item, status: 'cancelled' } : item);
+    });
   }
 
   function advanceRequest(id, status, details = {}) {
@@ -239,6 +248,6 @@ const VideoDesk = (() => {
   return {
     ready, get gallery() { return cloud ? [...cloud.clips.values()] : gallery; },
     bundledClip, cloudPlaylist, localVideos, sameSource, representatives, videos, savePlayerSettings, publish, requests, quota,
-    requestVideo, advanceRequest, statusLabels
+    requestVideo, cancelRequest, advanceRequest, statusLabels, drugNameText
   };
 })();
