@@ -12,7 +12,7 @@ const VideoDesk = (() => {
   const catalogURL = 'https://101.132.38.176/media/library/catalog.json';
   let cloud = null;
   const requiredClips = {
-    welcome: { title: '数字人欢迎视频', type: 'narration', file: 'welcome-intro-20261116.mp4', duration: 30, poster: 'welcome-intro-20261116.jpg' },
+    welcome: { title: '数字人欢迎视频', type: 'narration', file: 'welcome-a86df4d31ae996c49a12678b.mp4', duration: 19.247, poster: 'welcome-696bcf1b48d71a973b3fdf2b.jpg' },
     perioperative: { title: '肺癌围术期情景互动', type: 'interaction', file: 'perioperative-v2.mp4', duration: 30, poster: 'perioperative-v2.jpg' },
     oncology: { title: '肿瘤治疗资料介绍', type: 'narration', file: 'template-oncology-fast.mp4', duration: 30, poster: 'template-oncology.jpg' },
     pd1: { title: 'PD-1 相关学术问答', type: 'narration', file: 'template-pd1-fast.mp4', duration: 30, poster: 'template-pd1.jpg' }

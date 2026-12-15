@@ -91,6 +91,21 @@
   background: var(--doctor-paper);
 }
 #answer-sheet[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+#answer-sheet.is-full-page {
+  inset: var(--mobile-top, 0px) 0 auto;
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  height: var(--mobile-view-height, 100dvh);
+  max-height: none;
+  border-radius: 0;
+}
+#answer-sheet.is-full-page .answer-sheet-head {
+  padding-top: calc(6px + var(--safe-top));
+}
+.feed-slide.playback-needs-tap:not(.is-playing) .video-play {
+  display: grid;
+}
 .keyboard-open #answer-sheet {
   --doctor-compose-layout: grid; --doctor-compose-padding: 5px 8px;
   --doctor-compose-field-height: 44px; --doctor-compose-actions-margin: 0;
