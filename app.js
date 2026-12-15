@@ -507,6 +507,12 @@ function logout(){
 }
 function openAnswer(){if(!DoctorDemo.canUse())return;pauseVideos();stopVoice();if(state().answer){renderAnswers();return;}commitState({page:currentPage,answer:true,sessionId:activeSession?.id});}
 function stopPaymentThinking(){if(paymentThinking){clearTimeout(paymentThinking.timer);paymentThinking=null;}}
+function showLatestAnswerCard(selector){
+ const scroll=$('#answer-content'),card=$$(selector,scroll).at(-1);
+ if(!card)return;
+ const top=scroll.scrollTop+card.getBoundingClientRect().top-scroll.getBoundingClientRect().top-12;
+ scroll.scrollTo({top,behavior:reduceMotion?'instant':'smooth'});
+}
 function newConversation(){if(answering){toast('请等待当前回答完成');return;}stopPaymentThinking();activeSession=null;expertDrafts[expertKey]='';$('#question').value='';if(state().answer)history.replaceState({...state(),sessionId:null},'');openAnswer();}
 function selectExpert(key){if(!EXPERTS[key]||key===expertKey)return;if(answering){toast('请等待当前回答完成');return;}stopPaymentThinking();expertDrafts[expertKey]=$('#question').value;expertKey=key;activeSession=sessions.find(session=>(session.expert||'drug')===key)||null;$('#question').value=expertDrafts[key];if(state().answer)history.replaceState({...state(),sessionId:activeSession?.id},'');renderAnswers();}
 function appendPaymentStage(stage){
@@ -520,12 +526,12 @@ function appendPaymentStage(stage){
  const current={sessionId:activeSession.id,messageIndex:activeSession.messages.length-1,stage,step:0,timer:null};paymentThinking=current;
  sessions=sessions.slice(0,30);storage.set('sessions',sessions);$('#question').value='';expertDrafts.insurance='';
  if(!state().answer)openAnswer();else renderAnswers();
- const cards=$$('.payment-query-card',$('#answer-content'));cards[cards.length-1]?.scrollIntoView?.({behavior:reduceMotion?'instant':'smooth',block:'start'});
+ showLatestAnswerCard('.payment-query-card');
  const advance=()=>{
   if(paymentThinking!==current)return;
   current.step++;
   if(current.step>=PaymentQuery.thinkingSteps[stage].length)paymentThinking=null;
-  if(activeSession?.id===current.sessionId&&$('#answer-sheet').open){renderAnswers();const visible=$$('.payment-query-card',$('#answer-content'));visible[visible.length-1]?.scrollIntoView?.({behavior:reduceMotion?'instant':'smooth',block:'start'});}
+  if(activeSession?.id===current.sessionId&&$('#answer-sheet').open){renderAnswers();showLatestAnswerCard('.payment-query-card');}
   if(paymentThinking===current)current.timer=setTimeout(advance,PaymentQuery.thinkingInterval[stage]);
  };
  current.timer=setTimeout(advance,PaymentQuery.thinkingInterval[stage]);
@@ -547,7 +553,7 @@ async function askQuestion(raw,{record=true}={}){
  if(!activeSession){activeSession={id:MobileCompat.uuid(),title:text,time:new Date().toISOString(),expert:expertKey,messages:[]};sessions.unshift(activeSession);}const session=activeSession,key=expertKey,controller=new AbortController();
  answering=true;requestSession=session.id;requestController=controller;streamText='';answerThinkingStep=0;clearTimeout(answerThinkingTimer);answerThinkingTimer=setTimeout(()=>{if(answering&&requestController===controller){answerThinkingStep=1;if($('#answer-sheet').open&&activeSession?.id===session.id)renderAnswers();}},700);if(record)DoctorDemo.track('ask',{question:text,topic:key==='insurance'?'保险问答':'胸腺法新问答'});session.messages.push({role:'user',text,expert:key,videoId:visibleVideos[activeVideo]?.id,transport:'deepseek'});sessions=sessions.slice(0,30);storage.set('sessions',sessions);$('#question').value='';expertDrafts[key]='';$('#send').disabled=true;
  if(!state().answer)openAnswer();else renderAnswers();$('#answer-content').scrollTop=$('#answer-content').scrollHeight;
- try{const result=await DoctorKnowledgeAPI.ask(key,text,session.messages,controller.signal,delta=>{if(requestController!==controller||controller.signal.aborted)return;streamText+=delta;if(answerThinkingStep===0){answerThinkingStep=1;clearTimeout(answerThinkingTimer);answerThinkingTimer=null;}if($('#answer-sheet').open&&activeSession?.id===session.id){const body=$('#answer-stream-body');if(body){body.textContent=VideoDesk.drugNameText(streamText);$('#answer-content').scrollTop=$('#answer-content').scrollHeight;}else renderAnswers();}});if(requestController!==controller)return;session.messages.push({role:'assistant',answer:result.answer,followUps:result.followUps,expert:key,provider:'deepseek'});storage.set('sessions',sessions);}catch(error){if(requestController!==controller)return;session.messages.push({role:'error',text:error.name==='AbortError'?'回答已中断，请重新提问':error.message||'暂时无法获取回答，请稍后重试'});storage.set('sessions',sessions);}finally{if(requestController===controller){clearTimeout(answerThinkingTimer);answerThinkingTimer=null;answerThinkingStep=0;answering=false;requestSession=null;requestController=null;streamText='';$('#send').disabled=false;if($('#answer-sheet').open&&activeSession?.id===session.id){renderAnswers();const cards=$$('.answer-card',$('#answer-content'));cards[cards.length-1]?.scrollIntoView?.({behavior:reduceMotion?'instant':'smooth',block:'start'});}if(currentPage==='history')renderModule('history');}}
+ try{const result=await DoctorKnowledgeAPI.ask(key,text,session.messages,controller.signal,delta=>{if(requestController!==controller||controller.signal.aborted)return;streamText+=delta;if(answerThinkingStep===0){answerThinkingStep=1;clearTimeout(answerThinkingTimer);answerThinkingTimer=null;}if($('#answer-sheet').open&&activeSession?.id===session.id){const body=$('#answer-stream-body');if(body){body.textContent=VideoDesk.drugNameText(streamText);$('#answer-content').scrollTop=$('#answer-content').scrollHeight;}else renderAnswers();}});if(requestController!==controller)return;session.messages.push({role:'assistant',answer:result.answer,followUps:result.followUps,expert:key,provider:'deepseek'});storage.set('sessions',sessions);}catch(error){if(requestController!==controller)return;session.messages.push({role:'error',text:error.name==='AbortError'?'回答已中断，请重新提问':error.message||'暂时无法获取回答，请稍后重试'});storage.set('sessions',sessions);}finally{if(requestController===controller){clearTimeout(answerThinkingTimer);answerThinkingTimer=null;answerThinkingStep=0;answering=false;requestSession=null;requestController=null;streamText='';$('#send').disabled=false;if($('#answer-sheet').open&&activeSession?.id===session.id){renderAnswers();showLatestAnswerCard('.answer-card');}if(currentPage==='history')renderModule('history');}}
 }
 function voiceStatus(text){$('#voice-status').textContent=text;$('#voice-status').hidden=!text;}
 function syncVoice(){const button=$('#voice-input');button.classList.toggle('listening',listening);button.setAttribute('aria-pressed',String(listening));button.setAttribute('aria-label',listening?'结束语音输入':'语音输入');$('span',button).textContent=listening?'结束录音':'语音输入';}
@@ -563,7 +569,7 @@ function startVoice(){
  recognition.start();listening=true;syncVoice();voiceStatus('正在聆听，请说出您的问题…');
  }catch{stopVoice();voiceStatus('无法启动语音识别，请重试或使用文字输入');}
 }
-function updateKeyboard(){const vv=window.visualViewport,offset=vv&&(!vv.scale||vv.scale<1.05)?Math.max(0,innerHeight-vv.height-vv.offsetTop):0,active=state().answer&&offset>100;document.documentElement.style.setProperty('--keyboard-offset',active?offset+'px':'0px');document.body.classList.toggle('keyboard-open',active);}
+function updateKeyboard(){const vv=window.visualViewport,offset=vv&&(!vv.scale||vv.scale<1.05)?Math.max(0,innerHeight-vv.height):0,active=state().answer&&offset>100;document.documentElement.style.setProperty('--keyboard-offset',active?offset+'px':'0px');document.body.classList.toggle('keyboard-open',active);}
 updateDoctorHeader();
 $('#profile').onclick=()=>{const wasListening=listening;stopVoice();if(wasListening)voiceStatus($('#question').value.trim()?'可修改识别文字后发送':'语音输入已结束');pauseVideos();if(!state().drawer)commitState({...state(),drawer:true});};
 $('#ask-open').onclick=()=>{voiceStatus('');openAnswer();};$('#voice-input').onclick=startVoice;
