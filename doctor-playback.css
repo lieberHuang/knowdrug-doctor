@@ -86,12 +86,9 @@
 }
 body[data-page="answer"] {
   overflow: hidden;
-  background: var(--doctor-paper);
 }
 body[data-page="answer"] .app-shell {
-  max-width: none;
   min-height: 0;
-  border: 0;
 }
 body[data-page="answer"] #main {
   position: relative;
@@ -102,6 +99,7 @@ body[data-page="answer"] #main {
 }
 #answer-page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100%;
   background: var(--doctor-paper);
